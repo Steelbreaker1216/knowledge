@@ -1,7 +1,9 @@
+import os
+
 from pymongo import MongoClient
 
-# 连接 MongoDB
-client = MongoClient("mongodb://admin:123456@192.168.10.160:27018")
+# 连接 MongoDB（本地 Docker 容器，端口见 docker-compose.yml 的 MONGO_PORT）
+client = MongoClient(os.getenv("MONGO_URL", "mongodb://admin:123456@127.0.0.1:27017"))
 
 # 选择数据库（不存在则自动创建）
 db = client["mydb"]

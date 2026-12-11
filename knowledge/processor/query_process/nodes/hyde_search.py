@@ -207,7 +207,7 @@ You're using a XLMRobertaTokenizerFast tokenizer. Please note that with a fast t
   [4] chunk_id=467775438085177894 item_name=RS-12 数字万用表 distance=0.4616103172302246
       内容: ## 直流电流测量- 2
 
-![万用表RS-12直流10A电流测量接线示意图](http://192.168.6.160:9000/knowledge-base...
+![万用表RS-12直流10A电流测量接线示意图](http://127.0.0.1:9000/knowledge-base...
   [5] chunk_id=467775438085177895 item_name=RS-12 数字万用表 distance=0.4586062431335449
       内容: ## 电阻测量
 

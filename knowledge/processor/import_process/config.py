@@ -105,7 +105,7 @@ class ImportConfig:
 
 
 
-    # http://192.168.6.150:9000/
+    # 例：http://127.0.0.1:9000/（本地 Docker 部署，见 docker-compose.yml）
     def get_minio_base_url(self):
         base_protocol = "https://" if self.minio_secure else "http://"
         return base_protocol + f"{self.minio_endpoint}"

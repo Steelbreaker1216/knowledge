@@ -45,7 +45,7 @@ def main() -> int:
         print("埋点未启用。请先设置 LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY，例如：")
         print("  [Environment]::SetEnvironmentVariable('LANGFUSE_PUBLIC_KEY','pk-lf-...','Machine')")
         print("  [Environment]::SetEnvironmentVariable('LANGFUSE_SECRET_KEY','sk-lf-...','Machine')")
-        print("  [Environment]::SetEnvironmentVariable('LANGFUSE_HOST','http://16.178.142.10','Machine')")
+        print("  [Environment]::SetEnvironmentVariable('LANGFUSE_HOST','http://127.0.0.1:3000','Machine')")
         print()
         print("注意：这是预期行为——未配置密钥时业务功能完全不受影响。")
         return 0

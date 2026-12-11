@@ -1,8 +1,8 @@
 from minio import Minio
 
-# 初始化客户端
+# 初始化客户端（本地 Docker 部署，见 docker-compose.yml）
 client = Minio(
-    "192.168.6.160:9000",
+    "127.0.0.1:9000",
     access_key="minioadmin",
     secret_key="minioadmin",
     secure=False  # 是否使用https
@@ -20,5 +20,5 @@ client.fput_object(
 )
 
 # 上传后访问地址
-url = f"http://192.168.6.160:9000/mybucket/images/p1.jpg"
+url = f"http://127.0.0.1:9000/mybucket/images/p1.jpg"
 print(url) # 桶的权限要开放  private -> public

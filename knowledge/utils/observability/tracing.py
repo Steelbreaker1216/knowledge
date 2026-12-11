@@ -13,7 +13,7 @@
 
     LANGFUSE_PUBLIC_KEY   pk-lf-...
     LANGFUSE_SECRET_KEY   sk-lf-...
-    LANGFUSE_HOST         http://16.178.142.10
+    LANGFUSE_HOST         评测中台地址（按实际部署填写，如 http://127.0.0.1:3000）
     LANGFUSE_TRACING_ENABLED   可选，设为 false 可临时关闭埋点
 """
 
@@ -33,7 +33,7 @@ _SECRET_KEY_ENV = "LANGFUSE_SECRET_KEY"
 _HOST_ENV = "LANGFUSE_HOST"
 _ENABLED_ENV = "LANGFUSE_TRACING_ENABLED"
 
-DEFAULT_HOST = "http://16.178.142.10"
+DEFAULT_HOST = "http://127.0.0.1:3000"
 
 # 默认标签，便于在平台里按项目过滤
 DEFAULT_TAGS: List[str] = ["shopkeeper-brain"]

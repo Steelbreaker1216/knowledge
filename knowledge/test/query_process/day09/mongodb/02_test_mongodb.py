@@ -2,12 +2,14 @@
 学生管理小程序 —— 演示 PyMongo 的完整 CRUD 操作
 """
 
+import os
+
 from pymongo import MongoClient
 
 
 def get_collection():
-    """获取数据库集合。"""
-    client = MongoClient("mongodb://admin:123456@192.168.10.160:27018")
+    """获取数据库集合（本地 Docker 容器）。"""
+    client = MongoClient(os.getenv("MONGO_URL", "mongodb://admin:123456@127.0.0.1:27017"))
     return client["school"]["students"]
 
 
