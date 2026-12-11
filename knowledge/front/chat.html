@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <title>知源</title>
+  <style>
+    /* ============ 设计变量 ============ */
+    :root{
+      --bg:#070b14;
+      --bg-soft:#0b1220;
+      --layer-1:rgba(20, 28, 45, 0.72);
+      --layer-2:rgba(28, 38, 58, 0.62);
+      --layer-3:rgba(38, 50, 74, 0.55);
+      --stroke:rgba(148, 175, 220, 0.14);
+      --stroke-strong:rgba(148, 175, 220, 0.26);
+      --text:#e8eefc;
+      --text-dim:#9fb0cd;
+      --text-faint:#6d7f9c;
+      --brand:#4cc2ff;
+      --brand-2:#7c8cff;
+      --brand-3:#41e0b8;
+      --warn:#ffb454;
+      --danger:#ff6b81;
+      --radius-xl:22px;
+      --radius-lg:16px;
+      --radius-md:12px;
+      --radius-sm:8px;
+      --shadow-lift:0 24px 60px -18px rgba(0,0,0,.78);
+      --shadow-card:0 10px 30px -12px rgba(0,0,0,.6);
+      --shadow-glow:0 0 0 1px rgba(76,194,255,.18), 0 12px 36px -14px rgba(76,194,255,.42);
+      --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --sans:"Segoe UI", "Microsoft YaHei", system-ui, -apple-system, Arial, sans-serif;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background:var(--bg);
+      overflow:hidden;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    /* ============ 背景光层 ============ */
+    .backdrop{
+      position:fixed; inset:0; z-index:0; pointer-events:none;
+      background:
+        radial-gradient(900px 520px at 12% -8%, rgba(76,194,255,.16), transparent 62%),
+        radial-gradient(760px 460px at 92% 8%, rgba(124,140,255,.14), transparent 60%),
+        radial-gradient(700px 500px at 50% 108%, rgba(65,224,184,.10), transparent 62%),
+        linear-gradient(180deg, #070b14 0%, #080d18 46%, #060a12 100%);
+    }
+    .backdrop::after{
+      content:""; position:absolute; inset:0;
+      background-image:
+        linear-gradient(to right, rgba(148,175,220,.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148,175,220,.045) 1px, transparent 1px);
+      background-size:56px 56px;
+      mask-image:radial-gradient(circle at 50% 30%, rgba(0,0,0,.9), transparent 78%);
+      -webkit-mask-image:radial-gradient(circle at 50% 30%, rgba(0,0,0,.9), transparent 78%);
+    }
+
+    /* ============ 外壳 ============ */
+    .shell{
+      position:relative; z-index:1;
+      height:100dvh; display:flex; align-items:center; justify-content:center;
+      padding:22px;
+    }
+    .app{
+      width:100%; max-width:1180px; height:min(880px, calc(100dvh - 44px));
+      display:flex; flex-direction:column;
+      background:linear-gradient(180deg, var(--layer-1), var(--layer-2));
+      backdrop-filter:blur(22px) saturate(140%);
+      -webkit-backdrop-filter:blur(22px) saturate(140%);
+      border:1px solid var(--stroke);
+      border-radius:var(--radius-xl);
+      box-shadow:var(--shadow-lift), inset 0 1px 0 rgba(255,255,255,.06);
+      overflow:hidden;
+    }
+
+    /* ============ 顶栏 ============ */
+    .topbar{
+      display:flex; align-items:center; gap:14px;
+      padding:16px 22px;
+      border-bottom:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(11,18,32,.72), rgba(11,18,32,.28));
+      position:relative;
+    }
+    .topbar::after{
+      content:""; position:absolute; left:22px; right:22px; bottom:-1px; height:1px;
+      background:linear-gradient(90deg, transparent, rgba(76,194,255,.5), rgba(124,140,255,.35), transparent);
+    }
+    .brand{display:flex; align-items:center; gap:12px; min-width:0}
+    .logo{
+      width:42px; height:42px; border-radius:13px; flex:0 0 auto;
+      background:linear-gradient(140deg, var(--brand), var(--brand-2) 62%, #5f7bff);
+      box-shadow:0 10px 24px -10px rgba(76,194,255,.85), inset 0 1px 0 rgba(255,255,255,.35);
+      display:grid; place-items:center;
+      font-weight:700; font-size:15px; color:#04121f; letter-spacing:.5px;
+    }
+    .brand-text{display:flex; flex-direction:column; line-height:1.2; min-width:0}
+    .brand-text strong{font-size:15px; letter-spacing:.4px}
+    .brand-text span{font-size:11.5px; color:var(--text-faint); margin-top:4px; letter-spacing:.2px}
+
+    .top-actions{margin-left:auto; display:flex; align-items:center; gap:10px}
+    .toggle{
+      display:flex; align-items:center; gap:7px; cursor:pointer; user-select:none;
+      font-size:12px; color:var(--text-dim);
+      padding:7px 12px; border-radius:999px;
+      border:1px solid var(--stroke); background:rgba(11,18,32,.5);
+      transition:.22s ease;
+    }
+    .toggle:hover{border-color:var(--stroke-strong); color:var(--text)}
+    .toggle input{accent-color:var(--brand); cursor:pointer}
+    .btn-ghost{
+      font:inherit; font-size:12px; color:var(--text-dim); cursor:pointer;
+      padding:7px 14px; border-radius:999px;
+      border:1px solid var(--stroke); background:rgba(11,18,32,.5);
+      transition:.22s ease;
+    }
+    .btn-ghost:hover{color:var(--text); border-color:var(--stroke-strong); background:rgba(28,38,58,.7)}
+
+    /* ============ 会话区 ============ */
+    .chat{
+      flex:1; min-height:0; overflow-y:auto;
+      padding:26px 26px 12px;
+      scroll-behavior:smooth;
+    }
+    .chat::-webkit-scrollbar{width:9px}
+    .chat::-webkit-scrollbar-track{background:transparent}
+    .chat::-webkit-scrollbar-thumb{
+      background:rgba(148,175,220,.18); border-radius:999px; border:2px solid transparent; background-clip:padding-box;
+    }
+    .chat::-webkit-scrollbar-thumb:hover{background:rgba(148,175,220,.32); background-clip:padding-box}
+
+    .dayline{
+      display:flex; align-items:center; gap:12px;
+      color:var(--text-faint); font-size:11.5px; letter-spacing:.8px;
+      margin:4px 0 22px; text-transform:uppercase;
+    }
+    .dayline::before,.dayline::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--stroke), transparent)}
+
+    /* ---- 消息 ---- */
+    .msg{display:flex; gap:12px; margin:0 0 22px; align-items:flex-start; animation:rise .32s ease both}
+    @keyframes rise{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+    .msg.user{flex-direction:row-reverse}
+
+    .avatar{
+      width:34px; height:34px; border-radius:11px; flex:0 0 auto;
+      display:grid; place-items:center; font-size:12px; font-weight:600;
+      color:#0a1526; margin-top:2px;
+      background:linear-gradient(140deg, var(--brand), var(--brand-2));
+      box-shadow:0 8px 18px -10px rgba(76,194,255,.9);
+    }
+    .avatar.bot{
+      color:#dbe8ff;
+      background:linear-gradient(140deg, rgba(76,194,255,.22), rgba(124,140,255,.22));
+      border:1px solid rgba(76,194,255,.28);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+    }
+
+    .msg-body{min-width:0; display:flex; flex-direction:column}
+    /* 机器人回答给足阅读宽度；用户消息则贴合内容 */
+    .msg.bot .msg-body{flex:1 1 auto; max-width:min(78%, 760px)}
+    .msg.user .msg-body{flex:0 1 auto; max-width:78%; align-items:flex-end}
+
+    .bubble{
+      position:relative;
+      padding:14px 17px;
+      border-radius:var(--radius-lg);
+      border:1px solid var(--stroke);
+      background:linear-gradient(180deg, var(--layer-2), rgba(20,28,45,.55));
+      box-shadow:var(--shadow-card);
+      font-size:14px; line-height:1.72;
+      overflow-wrap:anywhere;
+      max-width:100%;
+    }
+    .bubble::before{
+      content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+      background:linear-gradient(180deg, rgba(255,255,255,.045), transparent 42%);
+    }
+    .msg.bot .bubble{border-top-left-radius:6px}
+    .msg.user .bubble{
+      border-top-right-radius:6px;
+      background:linear-gradient(140deg, rgba(76,194,255,.20), rgba(124,140,255,.18));
+      border-color:rgba(76,194,255,.32);
+      color:#f2f7ff;
+    }
+
+    .meta{
+      margin-top:7px; font-size:11px; color:var(--text-faint); letter-spacing:.3px;
+      display:flex; align-items:center; gap:8px;
+    }
+    .meta .sep{opacity:.5}
+
+    /* ---- 答案正文（Markdown 渲染结果） ---- */
+    .answer{font-size:14px; line-height:1.78; color:var(--text)}
+    .answer > *:first-child{margin-top:0}
+    .answer > *:last-child{margin-bottom:0}
+    .answer h1,.answer h2,.answer h3,.answer h4{
+      margin:18px 0 9px; line-height:1.35; font-weight:650; color:#f4f8ff; letter-spacing:.2px;
+    }
+    .answer h1{font-size:19px; padding-bottom:8px; border-bottom:1px solid var(--stroke)}
+    .answer h2{font-size:17px; padding-left:11px; border-left:3px solid var(--brand); border-radius:2px}
+    .answer h3{font-size:15px; color:#dce9ff}
+    .answer h4{font-size:14px; color:var(--text-dim)}
+    .answer p{margin:9px 0}
+    .answer strong{color:#fff; font-weight:640}
+    .answer em{color:#cfe0ff}
+    .answer ul,.answer ol{margin:9px 0; padding-left:22px}
+    .answer li{margin:5px 0}
+    .answer li::marker{color:var(--brand)}
+    .answer code{
+      font-family:var(--mono); font-size:12.5px;
+      background:rgba(76,194,255,.10); color:#9fe0ff;
+      padding:2px 6px; border-radius:5px; border:1px solid rgba(76,194,255,.16);
+    }
+    .answer pre{
+      margin:12px 0; padding:14px 16px; overflow-x:auto;
+      background:rgba(6,11,20,.85); border:1px solid var(--stroke);
+      border-radius:var(--radius-md);
+    }
+    .answer pre code{background:none; border:none; padding:0; color:#c7d6ef; font-size:12.5px; line-height:1.65}
+    .answer blockquote{
+      margin:11px 0; padding:9px 15px;
+      border-left:3px solid rgba(65,224,184,.6);
+      background:rgba(65,224,184,.06); border-radius:0 var(--radius-sm) var(--radius-sm) 0;
+      color:#c3d6cf;
+    }
+    .answer hr{border:none; height:1px; margin:16px 0; background:linear-gradient(90deg, transparent, var(--stroke-strong), transparent)}
+    .answer a{color:var(--brand); text-decoration:none; border-bottom:1px dashed rgba(76,194,255,.5)}
+    .answer a:hover{color:#8ad8ff; border-bottom-style:solid}
+    .answer table{
+      width:100%; margin:13px 0; border-collapse:separate; border-spacing:0;
+      font-size:13px; border:1px solid var(--stroke); border-radius:var(--radius-md); overflow:hidden;
+    }
+    .answer th,.answer td{padding:9px 12px; text-align:left; border-bottom:1px solid var(--stroke)}
+    .answer th{background:rgba(76,194,255,.09); color:#d9ecff; font-weight:600; font-size:12.5px; letter-spacing:.3px}
+    .answer tr:last-child td{border-bottom:none}
+    .answer tbody tr:hover td{background:rgba(148,175,220,.045)}
+
+    /* ---- 答案内嵌图片 ---- */
+    .answer .ans-img{
+      margin:14px 0; border-radius:var(--radius-md); overflow:hidden;
+      border:1px solid var(--stroke); background:rgba(6,11,20,.6);
+      box-shadow:var(--shadow-card);
+      /* 限制最大宽度并居中，避免大图撑破气泡 */
+      max-width:min(340px, 100%);
+    }
+    .answer .ans-img img{
+      display:block; width:100%; height:auto;
+      max-height:260px; object-fit:contain;
+      cursor:zoom-in; transition:transform .3s, filter .3s;
+    }
+    .answer .ans-img img:hover{transform:scale(1.02); filter:brightness(1.08)}
+    .answer .img-cap{
+      padding:7px 11px; font-size:11.5px; color:var(--text-faint);
+      border-top:1px solid var(--stroke); background:rgba(6,11,20,.5);
+      line-height:1.5;
+    }
+
+    /* ---- 图片画廊 ---- */
+    .gallery{margin-top:16px}
+    .gallery-head{
+      display:flex; align-items:center; gap:8px;
+      font-size:11.5px; letter-spacing:.9px; text-transform:uppercase;
+      color:var(--text-faint); margin-bottom:10px;
+    }
+    .gallery-head::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, var(--stroke), transparent)}
+    .gallery-head .count{
+      font-family:var(--mono); font-size:10.5px; letter-spacing:0;
+      padding:1px 7px; border-radius:999px;
+      background:rgba(76,194,255,.14); color:#9fe0ff; border:1px solid rgba(76,194,255,.24);
+    }
+    .gallery-grid{display:grid; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); gap:12px}
+    .img-card{
+      position:relative; border-radius:var(--radius-md); overflow:hidden;
+      border:1px solid var(--stroke); background:rgba(6,11,20,.7);
+      box-shadow:var(--shadow-card);
+      cursor:zoom-in; transition:transform .26s cubic-bezier(.2,.8,.3,1), box-shadow .26s, border-color .26s;
+      aspect-ratio:4/3; display:block;
+    }
+    .img-card:hover{
+      transform:translateY(-3px) scale(1.014);
+      border-color:rgba(76,194,255,.42);
+      box-shadow:0 16px 38px -16px rgba(76,194,255,.55);
+    }
+    .img-card img{width:100%; height:100%; object-fit:cover; display:block; transition:transform .4s ease}
+    .img-card:hover img{transform:scale(1.06)}
+    .img-card .zoom{
+      position:absolute; right:8px; top:8px; width:22px; height:22px; border-radius:7px;
+      display:grid; place-items:center; font-size:11px;
+      background:rgba(6,11,20,.72); border:1px solid var(--stroke-strong); color:#cfe0ff;
+      opacity:0; transition:.22s;
+    }
+    .img-card:hover .zoom{opacity:1}
+    .img-card.broken{display:none}
+
+    /* ---- 阶段进度（时间线） ---- */
+    details.progress{
+      margin-top:12px; border:1px solid var(--stroke); border-radius:var(--radius-md);
+      background:rgba(6,11,20,.45); overflow:hidden;
+    }
+    details.progress summary{
+      cursor:pointer; list-style:none; padding:9px 13px;
+      font-size:11.5px; letter-spacing:.5px; color:var(--text-faint);
+      display:flex; align-items:center; gap:8px; user-select:none;
+      transition:color .2s, background .2s;
+    }
+    details.progress summary::-webkit-details-marker{display:none}
+    details.progress summary:hover{color:var(--text-dim); background:rgba(148,175,220,.05)}
+    details.progress summary::before{
+      content:""; width:6px; height:6px; border-radius:50%; flex:0 0 auto;
+      background:var(--brand); box-shadow:0 0 8px rgba(76,194,255,.9);
+    }
+    details.progress[open] summary{border-bottom:1px solid var(--stroke)}
+
+    .steps{list-style:none; margin:0; padding:12px 14px 14px 30px; position:relative}
+    .steps::before{
+      content:""; position:absolute; left:19px; top:16px; bottom:18px; width:1px;
+      background:linear-gradient(180deg, rgba(76,194,255,.42), rgba(148,175,220,.10));
+    }
+    .steps li{
+      position:relative; font-size:12.5px; color:var(--text-dim);
+      padding:4px 0; line-height:1.5;
+    }
+    .steps li::before{
+      content:""; position:absolute; left:-15px; top:10px;
+      width:7px; height:7px; border-radius:50%;
+      background:rgba(148,175,220,.35); border:1.5px solid rgba(148,175,220,.3);
+    }
+    .steps li.done{color:var(--text-dim)}
+    .steps li.done::before{background:var(--brand-3); border-color:var(--brand-3); box-shadow:0 0 8px rgba(65,224,184,.65)}
+    .steps li.running{color:#bae6fd}
+    .steps li.running::before{
+      background:var(--brand); border-color:var(--brand);
+      box-shadow:0 0 0 3px rgba(76,194,255,.16);
+      animation:pulseDot 1.7s ease-in-out infinite;
+    }
+    @keyframes pulseDot{0%,100%{box-shadow:0 0 0 2px rgba(76,194,255,.18)} 50%{box-shadow:0 0 0 6px rgba(76,194,255,.05)}}
+    .steps li.empty{color:var(--text-faint); font-style:normal}
+    .steps li.empty::before{display:none}
+    .steps li .dur{
+      float:right; font-family:var(--mono); font-size:10.5px;
+      color:var(--text-faint); margin-left:10px;
+    }
+
+    /* ---- 输入中的三点 ---- */
+    .typing{display:inline-flex; gap:5px; align-items:center; padding:4px 2px}
+    .typing i{width:7px; height:7px; border-radius:50%; background:var(--brand); animation:bob 1.3s infinite ease-in-out}
+    .typing i:nth-child(2){animation-delay:.16s; opacity:.8}
+    .typing i:nth-child(3){animation-delay:.32s; opacity:.6}
+    @keyframes bob{0%,80%,100%{transform:translateY(0); opacity:.45} 40%{transform:translateY(-5px); opacity:1}}
+
+    /* ---- 错误 ---- */
+    .answer .err{
+      display:flex; gap:10px; padding:12px 14px; border-radius:var(--radius-md);
+      background:rgba(255,107,129,.09); border:1px solid rgba(255,107,129,.28); color:#ffc2cc;
+      font-size:13px;
+    }
+
+    /* ============ 输入区 ============ */
+    .composer-wrap{
+      padding:14px 22px 18px;
+      border-top:1px solid var(--stroke);
+      background:linear-gradient(180deg, rgba(11,18,32,.25), rgba(11,18,32,.72));
+    }
+    .composer{
+      display:flex; gap:11px; align-items:flex-end;
+      padding:9px 9px 9px 16px;
+      border-radius:var(--radius-lg);
+      border:1px solid var(--stroke);
+      background:rgba(6,11,20,.55);
+      transition:border-color .24s, box-shadow .24s;
+    }
+    .composer:focus-within{
+      border-color:rgba(76,194,255,.5);
+      box-shadow:0 0 0 3px rgba(76,194,255,.10), var(--shadow-card);
+    }
+    textarea{
+      flex:1; resize:none; border:none; outline:none; background:transparent;
+      color:var(--text); font:inherit; font-size:14px; line-height:1.6;
+      min-height:26px; max-height:150px; padding:7px 0;
+    }
+    textarea::placeholder{color:var(--text-faint)}
+    .send{
+      flex:0 0 auto; width:84px; height:40px; border:none; border-radius:11px;
+      font:inherit; font-size:13.5px; font-weight:600; color:#04121f; cursor:pointer;
+      background:linear-gradient(140deg, var(--brand), var(--brand-2));
+      box-shadow:0 10px 22px -12px rgba(76,194,255,.95);
+      transition:transform .18s, box-shadow .18s, opacity .18s;
+    }
+    .send:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 14px 26px -12px rgba(76,194,255,1)}
+    .send:active:not(:disabled){transform:translateY(0)}
+    .send:disabled{opacity:.45; cursor:not-allowed; box-shadow:none}
+
+    .hint{
+      margin-top:9px; display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+      font-size:11px; color:var(--text-faint);
+    }
+    .kbd{
+      font-family:var(--mono); font-size:10.5px;
+      padding:1.5px 6px; border-radius:5px;
+      border:1px solid var(--stroke); background:rgba(6,11,20,.7); color:var(--text-dim);
+    }
+
+    /* ============ 图片灯箱 ============ */
+    .lightbox{
+      position:fixed; inset:0; z-index:99;
+      display:none; align-items:center; justify-content:center;
+      background:rgba(3,6,12,.92); backdrop-filter:blur(6px);
+      padding:40px; cursor:zoom-out;
+    }
+    .lightbox.on{display:flex; animation:fade .2s ease}
+    @keyframes fade{from{opacity:0} to{opacity:1}}
+    .lightbox img{
+      max-width:100%; max-height:100%; border-radius:var(--radius-md);
+      box-shadow:0 30px 80px -20px rgba(0,0,0,.9); border:1px solid var(--stroke);
+    }
+
+    /* ============ 后端未连接提示条 ============ */
+    #backendBanner{
+      position:fixed; left:50%; bottom:18px; transform:translateX(-50%);
+      z-index:9998;
+      display:flex; align-items:flex-start; gap:11px;
+      max-width:min(720px, calc(100vw - 32px));
+      padding:13px 16px;
+      border-radius:14px;
+      border:1px solid rgba(255,180,84,.38);
+      background:linear-gradient(180deg, rgba(58,40,18,.97), rgba(40,28,14,.97));
+      box-shadow:0 18px 44px -16px rgba(0,0,0,.85);
+      color:#ffe3b8; font-size:13px; line-height:1.6;
+      backdrop-filter:blur(12px);
+      animation:bannerIn .3s ease both;
+    }
+    @keyframes bannerIn{from{opacity:0; transform:translate(-50%, 10px)} to{opacity:1; transform:translate(-50%, 0)}}
+    #backendBanner .ico{
+      flex:0 0 auto; width:20px; height:20px; border-radius:50%;
+      display:grid; place-items:center; font-size:12px;
+      background:rgba(255,180,84,.2); color:var(--warn);
+      border:1px solid rgba(255,180,84,.4); margin-top:1px;
+    }
+    #backendBanner strong{display:block; color:#ffe9c8; font-size:13.5px; margin-bottom:3px}
+    #backendBanner .sub{font-size:12px; color:#d8b98a}
+    #backendBanner code{
+      font-family:var(--mono); font-size:11px;
+      background:rgba(0,0,0,.32); padding:1.5px 6px; border-radius:5px;
+      border:1px solid rgba(255,180,84,.22); color:#ffe3b8;
+    }
+    #backendBanner button{
+      flex:0 0 auto; align-self:center;
+      font:inherit; font-size:12px; cursor:pointer;
+      padding:6px 13px; border-radius:8px;
+      border:1px solid rgba(255,180,84,.45);
+      background:rgba(255,180,84,.14); color:#ffe3b8;
+      transition:.2s;
+    }
+    #backendBanner button:hover{background:rgba(255,180,84,.24); border-color:rgba(255,180,84,.7)}
+
+    /* ============ 响应式 ============ */
+    @media (max-width:720px){
+      .shell{padding:0}
+      .app{height:100dvh; max-width:none; border-radius:0; border-left:none; border-right:none}
+      .topbar{padding:12px 14px}
+      .chat{padding:16px 14px 8px}
+      .composer-wrap{padding:10px 14px 14px}
+      .brand-text span{display:none}
+      .gallery-grid{grid-template-columns:repeat(auto-fill, minmax(130px,1fr))}
+    }
+  </style>
+</head>
+<body>
+  <div class="backdrop"></div>
+
+  <div class="shell">
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo">知源</div>
+          <div class="brand-text">
+            <strong>知源 · 设备知识库</strong>
+            <span>检索增强问答 · 图片随答文呈现</span>
+          </div>
+        </div>
+        <div class="top-actions">
+          <label class="toggle" title="关闭后可看到完整答案一次性返回">
+            <input type="checkbox" id="streamToggle" checked> 流式输出
+          </label>
+          <button class="btn-ghost" id="btnClear">清空对话</button>
+        </div>
+      </header>
+
+      <main class="chat" id="chat">
+        <div class="dayline">今天</div>
+        <div class="msg bot">
+          <div class="avatar bot">小知</div>
+          <div class="msg-body">
+            <div class="bubble">
+              <div class="answer">
+                <p>你好，我是知源 · 设备知识库助手小知。</p>
+                <p>我会先检索知识库中相关的文档切片，再据此作答；若切片中包含示意图、接线图等图片，会在答案中一并展示。</p>
+              </div>
+            </div>
+            <div class="meta">可以试着问：如何使用万用表测量电压？</div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="composer-wrap">
+        <div class="composer">
+          <textarea id="input" rows="1" placeholder="输入你的问题…"></textarea>
+          <button class="send" id="send">发送</button>
+        </div>
+        <div class="hint">
+          <span class="kbd">Enter</span> 发送
+          <span class="kbd">Shift</span>+<span class="kbd">Enter</span> 换行
+          <span class="sep" style="opacity:.45">·</span>
+          Enter 直接提问，回答中的图片可点击放大
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox"><img alt="查看大图" id="lightboxImg" /></div>
+
+<script>
+/* =========================================================
+   配置与基础状态
+   ---------------------------------------------------------
+   本页既可以用 http://localhost:8001/chat.html 打开，
+   也可以直接双击 chat.html 用 file:// 打开。
+   两种方式都指向本机后端 8001 端口。
+   ========================================================= */
+const API_BASE = 'http://127.0.0.1:8001';
+
+// 是否以本地文件方式打开（双击 html）
+const IS_FILE_MODE = location.protocol === 'file:';
+
+const chatEl       = document.getElementById('chat');
+const inputEl      = document.getElementById('input');
+const sendBtn      = document.getElementById('send');
+const btnClear     = document.getElementById('btnClear');
+const streamToggle = document.getElementById('streamToggle');
+const lightbox     = document.getElementById('lightbox');
+const lightboxImg  = document.getElementById('lightboxImg');
+
+let sessionId = localStorage.getItem('kb_session_id');
+if (!sessionId) {
+  sessionId = 'sess-' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+  localStorage.setItem('kb_session_id', sessionId);
+}
+
+/* =========================================================
+   工具函数
+   ========================================================= */
+function escapeHtml(str){
+  return String(str ?? '')
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'",'&#039;');
+}
+
+function scrollToBottom(){
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function nowTime(){
+  return new Date().toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+}
+
+function formatTime(ts){
+  if(!ts) return nowTime();
+  const d = new Date(Number(ts) * 1000);
+  if(Number.isNaN(d.getTime())) return nowTime();
+  return d.toLocaleTimeString('zh-CN', {hour:'2-digit', minute:'2-digit'});
+}
+
+function formatDuration(sec){
+  const n = Number(sec);
+  if(!Number.isFinite(n)) return '';
+  if(n < 1) return n.toFixed(2) + 's';
+  if(n < 60) return n.toFixed(1) + 's';
+  const m = Math.floor(n / 60);
+  return `${m}m${Math.round(n % 60)}s`;
+}
+
+/**
+ * 把后端返回的图片地址解析成浏览器可用的绝对地址。
+ * 后端可能返回：
+ *   - 绝对 URL（http/https）→ 原样使用
+ *   - /media/xxx 相对路径     → 拼接 API_BASE
+ *   - Windows 本地路径        → 拼接 API_BASE + /media/ + 文件名兜底
+ */
+function resolveImageUrl(raw){
+  const s = String(raw || '').trim();
+  if(!s) return '';
+  if(/^https?:\/\//i.test(s)) return s;
+
+  // 统一分隔符，避免 Windows 反斜杠
+  let p = s.replace(/\\/g, '/');
+
+  if(p.startsWith('/')) return API_BASE + p;
+
+  // 本地绝对路径兜底：截取 temp_data 之后的部分
+  const idx = p.toLowerCase().indexOf('/temp_data/');
+  if(idx >= 0){
+    const rel = p.slice(idx + '/temp_data/'.length);
+    return API_BASE + '/media/' + rel.split('/').map(encodeURIComponent).join('/');
+  }
+
+  return API_BASE + '/media/' + p.split('/').map(encodeURIComponent).join('/');
+}
+
+const IMG_EXT_RE = /\.(png|jpe?g|gif|webp|bmp|svg)(\?|#|$)/i;
+function isImageUrl(u){
+  const s = String(u || '');
+  if(!s) return false;
+  try {
+    const url = new URL(resolveImageUrl(s), location.origin);
+    return IMG_EXT_RE.test(url.pathname);
+  } catch(_) {
+    return IMG_EXT_RE.test(s);
+  }
+}
+
+function dedupe(arr){
+  const seen = new Set(), out = [];
+  for(const x of (arr || [])){
+    const v = String(x || '').trim();
+    if(!v || seen.has(v)) continue;
+    seen.add(v); out.push(v);
+  }
+  return out;
+}
+
+/* =========================================================
+   极简 Markdown 渲染（离线可用，不依赖任何 CDN）
+   支持：标题 / 粗斜体 / 行内代码 / 代码块 / 列表 /
+        引用 / 表格 / 分隔线 / 链接 / 图片
+   ========================================================= */
+function renderMarkdown(src){
+  let text = String(src ?? '');
+  if(!text.trim()) return '';
+
+  // 1) 抽出代码块，占位保护，避免内部被其它规则改写
+  const codeBlocks = [];
+  text = text.replace(/```([\w+-]*)\n?([\s\S]*?)```/g, (_m, lang, code) => {
+    codeBlocks.push({lang: lang || '', code});
+    return `\u0000CODE${codeBlocks.length - 1}\u0000`;
+  });
+
+  // 2) 整段转义
+  text = escapeHtml(text);
+
+  // 3) 图片：![alt](url)
+  text = text.replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (_m, alt, url) => {
+    const src = resolveImageUrl(url);
+    const cap = alt ? `<div class="img-cap">${alt}</div>` : '';
+    return `<figure class="ans-img"><img src="${src}" alt="${alt}" loading="lazy" referrerpolicy="no-referrer">${cap}</figure>`;
+  });
+
+  // 4) 链接：[text](url)
+  text = text.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,
+    (_m, label, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+
+  // 5) 标题
+  text = text.replace(/^######\s+(.+)$/gm, '<h4>$1</h4>')
+             .replace(/^#####\s+(.+)$/gm, '<h4>$1</h4>')
+             .replace(/^####\s+(.+)$/gm, '<h4>$1</h4>')
+             .replace(/^###\s+(.+)$/gm,  '<h3>$1</h3>')
+             .replace(/^##\s+(.+)$/gm,   '<h2>$1</h2>')
+             .replace(/^#\s+(.+)$/gm,    '<h1>$1</h1>');
+
+  // 6) 分隔线
+  text = text.replace(/^\s*(?:---+|\*\*\*+|___+)\s*$/gm, '<hr>');
+
+  // 7) 引用
+  text = text.replace(/^&gt;\s?(.*)$/gm, '<blockquote>$1</blockquote>');
+  text = text.replace(/(<\/blockquote>\n?<blockquote>)/g, '\n');
+
+  // 8) 表格
+  text = text.replace(/(^\|.+\|\s*$\n^\|[\s:|-]+\|\s*$\n(?:(?:^\|.*\|\s*$\n?)*))/gm, (block) => {
+    const rows = block.trim().split('\n').filter(Boolean);
+    if(rows.length < 2) return block;
+    const cells = r => r.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+    const head = cells(rows[0]);
+    const body = rows.slice(2).map(cells);
+    let html = '<table><thead><tr>' + head.map(h => `<th>${h}</th>`).join('') + '</tr></thead><tbody>';
+    for(const r of body){
+      html += '<tr>' + head.map((_, i) => `<td>${r[i] ?? ''}</td>`).join('') + '</tr>';
+    }
+    return html + '</tbody></table>\n';
+  });
+
+  // 9) 列表
+  text = text.replace(/(?:^(?:\s*)[-*+]\s+.+(?:\n|$))+/gm, (block) => {
+    const items = block.trim().split('\n').map(l => l.replace(/^\s*[-*+]\s+/, '').trim());
+    return '<ul>' + items.map(i => `<li>${i}</li>`).join('') + '</ul>\n';
+  });
+  text = text.replace(/(?:^(?:\s*)\d+\.\s+.+(?:\n|$))+/gm, (block) => {
+    const items = block.trim().split('\n').map(l => l.replace(/^\s*\d+\.\s+/, '').trim());
+    return '<ol>' + items.map(i => `<li>${i}</li>`).join('') + '</ol>\n';
+  });
+
+  // 10) 行内样式
+  text = text.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>')
+             .replace(/__([^_\n]+)__/g, '<strong>$1</strong>')
+             .replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, '$1<em>$2</em>')
+             .replace(/`([^`\n]+)`/g, '<code>$1</code>');
+
+  // 11) 段落：把连续非空行包成 <p>
+  const lines = text.split('\n');
+  const out = [];
+  let buf = [];
+  const isBlock = l => /^\s*<(h[1-4]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|pre|hr|figure|div|\/)/.test(l);
+
+  const flush = () => {
+    if(buf.length){
+      out.push('<p>' + buf.join('<br>') + '</p>');
+      buf = [];
+    }
+  };
+
+  for(const line of lines){
+    if(!line.trim()){ flush(); continue; }
+    if(isBlock(line)){ flush(); out.push(line); continue; }
+    if(line.includes('\u0000CODE')){ flush(); out.push(line); continue; }
+    buf.push(line);
+  }
+  flush();
+
+  let html = out.join('\n');
+
+  // 12) 还原代码块
+  html = html.replace(/\u0000CODE(\d+)\u0000/g, (_m, i) => {
+    const {lang, code} = codeBlocks[Number(i)];
+    const cls = lang ? ` class="language-${lang}"` : '';
+    return `<pre><code${cls}>${escapeHtml(code.replace(/\n$/, ''))}</code></pre>`;
+  });
+
+  return html;
+}
+
+/* =========================================================
+   答案解析：剥离【图片】区块，取出其中的图片地址
+   ========================================================= */
+function splitAnswerImages(answerText){
+  const raw = String(answerText || '');
+  const re = /【\s*图片\s*】|\[\s*图片\s*\]/g;
+  let last = null, m;
+  while((m = re.exec(raw)) !== null) last = m;
+  if(!last) return { text: raw, images: [] };
+
+  const before = raw.slice(0, last.index).trimEnd();
+  const after  = raw.slice(last.index + last[0].length);
+
+  const urls = [];
+  for(const line of after.split(/\r?\n/)){
+    const t = line.trim();
+    if(!t) continue;
+    if(/^https?:\/\//i.test(t)) urls.push(t);
+    else {
+      for(const u of (t.match(/https?:\/\/[^\s]+/g) || [])) urls.push(u);
+    }
+  }
+  return { text: before, images: dedupe(urls).filter(isImageUrl) };
+}
+
+/* =========================================================
+   答案渲染：正文（含内嵌图）+ 图片画廊
+   ========================================================= */
+function renderAnswer(containerEl, answerText, candidateImages){
+  const { text, images: markerImages } = splitAnswerImages(answerText);
+
+  // 正文里已经出现过的图片（Markdown 图片语法），用于画廊去重
+  const inlineSrcs = [];
+  for(const m of text.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)){
+    inlineSrcs.push(resolveImageUrl(m[1]));
+  }
+
+  const gallery = dedupe([
+    ...(candidateImages || []).map(resolveImageUrl),
+    ...markerImages.map(resolveImageUrl),
+  ]).filter(u => u && isImageUrl(u) && !inlineSrcs.includes(u));
+
+  containerEl.innerHTML = '';
+
+  // 正文
+  const bodyText = (text || '').trim();
+  if(bodyText){
+    const body = document.createElement('div');
+    body.className = 'answer-body';
+    body.innerHTML = renderMarkdown(bodyText);
+    containerEl.appendChild(body);
+  }else if(!gallery.length){
+    const body = document.createElement('div');
+    body.className = 'answer-body';
+    body.innerHTML = '<p style="color:var(--text-faint)">（已完成，但未返回答案）</p>';
+    containerEl.appendChild(body);
+  }
+
+  // 画廊
+  if(gallery.length){
+    const wrap = document.createElement('div');
+    wrap.className = 'gallery';
+
+    const head = document.createElement('div');
+    head.className = 'gallery-head';
+    head.innerHTML = `参考图片 <span class="count">${gallery.length}</span>`;
+    wrap.appendChild(head);
+
+    const grid = document.createElement('div');
+    grid.className = 'gallery-grid';
+
+    for(const url of gallery){
+      const card = document.createElement('a');
+      card.className = 'img-card';
+      card.href = url;
+      card.dataset.full = url;
+      card.innerHTML = `<img src="${url}" alt="参考图片" loading="lazy" referrerpolicy="no-referrer"><span class="zoom">⤢</span>`;
+      const img = card.querySelector('img');
+      img.addEventListener('error', () => {
+        // 加载失败就整张卡片隐藏，不留下破图或裸链接
+        card.classList.add('broken');
+      });
+      grid.appendChild(card);
+    }
+    wrap.appendChild(grid);
+    containerEl.appendChild(wrap);
+  }
+
+  // 正文内嵌图也支持点击放大
+  containerEl.querySelectorAll('.ans-img img').forEach(img => {
+    img.style.cursor = 'zoom-in';
+    img.addEventListener('click', () => openLightbox(img.src));
+  });
+}
+
+/* =========================================================
+   灯箱
+   ========================================================= */
+function openLightbox(src){
+  lightboxImg.src = src;
+  lightbox.classList.add('on');
+}
+lightbox.addEventListener('click', () => {
+  lightbox.classList.remove('on');
+  lightboxImg.src = '';
+});
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape') { lightbox.classList.remove('on'); lightboxImg.src = ''; }
+});
+
+/* =========================================================
+   消息骨架
+   ========================================================= */
+function addUserMsg(text, ts){
+  const el = document.createElement('div');
+  el.className = 'msg user';
+  el.innerHTML = `
+    <div class="avatar">我</div>
+    <div class="msg-body">
+      <div class="bubble">${escapeHtml(text)}</div>
+      <div class="meta">${formatTime(ts)}</div>
+    </div>`;
+  chatEl.appendChild(el);
+  scrollToBottom();
+  return el;
+}
+
+function addBotSkeleton(){
+  const id = 'bot-' + Math.random().toString(36).slice(2);
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.id = id;
+  el.innerHTML = `
+    <div class="avatar bot">小知</div>
+    <div class="msg-body">
+      <div class="bubble">
+        <div class="typing"><i></i><i></i><i></i></div>
+        <details class="progress" open>
+          <summary>处理进度（准备中）</summary>
+          <ul class="steps"><li class="empty">等待开始…</li></ul>
+        </details>
+      </div>
+      <div class="meta">${nowTime()}</div>
+    </div>`;
+  chatEl.appendChild(el);
+  scrollToBottom();
+  return el;
+}
+
+function addBotMsg(text, ts, images){
+  const el = document.createElement('div');
+  el.className = 'msg bot';
+  el.innerHTML = `
+    <div class="avatar bot">小知</div>
+    <div class="msg-body">
+      <div class="bubble"><div class="answer"></div></div>
+      <div class="meta">${formatTime(ts)}</div>
+    </div>`;
+  chatEl.appendChild(el);
+  renderAnswer(el.querySelector('.answer'), text || '', images || []);
+  scrollToBottom();
+  return el;
+}
+
+/* =========================================================
+   进度渲染（时间线）
+   ========================================================= */
+function renderSteps(botEl, doneList, runningList, status, durations){
+  const details = botEl.querySelector('details.progress');
+  if(!details) return;
+
+  const summary = details.querySelector('summary');
+  const ul = details.querySelector('.steps');
+  if(!summary || !ul) return;
+
+  const done = Array.isArray(doneList) ? doneList : [];
+  const running = Array.isArray(runningList) ? runningList : [];
+  const durMap = durations || {};
+
+  const statusMap = {
+    processing: '处理中', completed: '已完成', failed: '失败', pending: '等待中'
+  };
+  const label = statusMap[status] || status || '处理中';
+  summary.textContent = `处理进度（已完成 ${done.length} · 进行中 ${running.length} · ${label}）`;
+
+  ul.innerHTML = '';
+  if(!done.length && !running.length){
+    ul.insertAdjacentHTML('beforeend', '<li class="empty">等待开始…</li>');
+    return;
+  }
+
+  for(const name of done){
+    const li = document.createElement('li');
+    li.className = 'done';
+    const d = durMap[name];
+    li.innerHTML = `${escapeHtml(name)}${d !== undefined ? `<span class="dur">${formatDuration(d)}</span>` : ''}`;
+    ul.appendChild(li);
+  }
+  for(const name of running){
+    const li = document.createElement('li');
+    li.className = 'running';
+    li.textContent = name;
+    ul.appendChild(li);
+  }
+}
+
+/* =========================================================
+   收尾
+   ========================================================= */
+function finalize(botEl, answer, error, images){
+  const bubble = botEl.querySelector('.bubble');
+  const typing = botEl.querySelector('.typing');
+  if(typing) typing.remove();
+
+  const details = botEl.querySelector('details.progress');
+  if(details){
+    // 把仍处于"进行中"的步骤补成已完成，避免卡住
+    details.querySelectorAll('.steps li.running').forEach(li => {
+      li.classList.remove('running');
+      li.classList.add('done');
+    });
+    details.removeAttribute('open');
+  }
+
+  let answerEl = bubble.querySelector('.answer');
+  if(!answerEl){
+    answerEl = document.createElement('div');
+    answerEl.className = 'answer';
+    bubble.insertBefore(answerEl, bubble.firstChild);
+  }
+
+  const err = String(error || '').trim();
+  if(err){
+    answerEl.innerHTML = `<div class="err"><span>⚠</span><div>${escapeHtml(err)}</div></div>`;
+  }else{
+    renderAnswer(answerEl, answer || '', images || []);
+  }
+  scrollToBottom();
+}
+
+/* =========================================================
+   请求
+   ========================================================= */
+async function submitQuery(text, isStream){
+  const res = await fetch(`${API_BASE}/query`, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ query: text, session_id: sessionId, is_stream: isStream })
+  });
+  if(!res.ok){
+    let detail = `HTTP ${res.status}`;
+    try { detail = (await res.json()).detail || detail; } catch(_){}
+    throw new Error(detail);
+  }
+  return res.json();
+}
+
+function pollStatus(taskId, botEl){
+  const timer = setInterval(async () => {
+    try{
+      const res = await fetch(`${API_BASE}/status/${taskId}`);
+      if(!res.ok) return;
+      const data = await res.json();
+
+      renderSteps(botEl, data.done_list, data.running_list, data.status, data.durations);
+
+      if(data.status === 'completed' || data.status === 'failed'){
+        clearInterval(timer);
+        finalize(botEl, data.answer, data.error, data.image_urls || []);
+        sendBtn.disabled = false;
+      }
+    }catch(_){ /* 轮询失败不中断，等待下一次 */ }
+  }, 1200);
+}
+
+/* =========================================================
+   发送
+   ========================================================= */
+async function onSend(){
+  const text = (inputEl.value || '').trim();
+  if(!text) return;
+
+  inputEl.value = '';
+  inputEl.style.height = 'auto';
+  addUserMsg(text);
+  const botEl = addBotSkeleton();
+  sendBtn.disabled = true;
+
+  const isStream = streamToggle.checked;
+
+  try{
+    const data = await submitQuery(text, isStream);
+    renderSteps(botEl, [], [], 'pending', {});
+
+    // ---------- 非流式 ----------
+    if(!isStream){
+      renderSteps(botEl, data.done_list || [], [], 'completed', {});
+      finalize(botEl, data.answer, data.error, data.image_urls || []);
+      sendBtn.disabled = false;
+      return;
+    }
+
+    // ---------- 流式 ----------
+    const { task_id } = data;
+    if(!task_id) throw new Error(data.message || '未返回任务 ID');
+
+    const bubble = botEl.querySelector('.bubble');
+    let answerEl = bubble.querySelector('.answer');
+    if(!answerEl){
+      answerEl = document.createElement('div');
+      answerEl.className = 'answer';
+      bubble.insertBefore(answerEl, bubble.firstChild);
+    }
+
+    const es = new EventSource(`${API_BASE}/stream/${task_id}`);
+    let acc = '';
+
+    es.addEventListener('progress', e => {
+      try{
+        const d = JSON.parse(e.data || '{}');
+        renderSteps(botEl, d.done_list, d.running_list, d.status, d.durations);
+        if(d.status === 'completed'){
+          const t = botEl.querySelector('.typing');
+          if(t) t.remove();
+          sendBtn.disabled = false;
+        }
+      }catch(_){}
+    });
+
+    es.addEventListener('delta', e => {
+      try{
+        const d = JSON.parse(e.data || '{}');
+        const delta = d.delta || '';
+        if(!delta) return;
+        acc += delta;
+        // 流式过程中不渲染图片，避免半截 URL 导致破图
+        answerEl.innerHTML = renderMarkdown(acc);
+        scrollToBottom();
+      }catch(_){}
+    });
+
+    const handleFinal = e => {
+      const t = botEl.querySelector('.typing');
+      if(t) t.remove();
+
+      let payload = {};
+      try{ payload = JSON.parse(e.data || '{}'); }catch(_){}
+
+      const finalText = (typeof payload.answer === 'string' && payload.answer.trim())
+        ? payload.answer
+        : (acc || '');
+
+      finalize(botEl, finalText, payload.error, payload.image_urls || []);
+      es.close();
+      sendBtn.disabled = false;
+    };
+
+    es.addEventListener('final', handleFinal);
+    es.addEventListener('final_answer', handleFinal);
+
+    es.addEventListener('error', () => {
+      // 流可能已正常结束，若已收尾则忽略
+      if(!sendBtn.disabled) { es.close(); return; }
+      const t = botEl.querySelector('.typing');
+      if(t) t.remove();
+      finalize(botEl, acc, 'SSE 连接中断或失败，请稍后重试', []);
+      es.close();
+      sendBtn.disabled = false;
+    });
+
+  }catch(e){
+    finalize(botEl, '', e.message || String(e), []);
+    sendBtn.disabled = false;
+  }
+}
+
+/* =========================================================
+   后端连通性检测
+   ---------------------------------------------------------
+   双击 html（file://）打开时，若后端未启动，页面本身能显示，
+   但任何查询都会失败。这里主动探测一次并给出明确提示，
+   避免用户看到"页面对着、一问就报错"的困惑。
+   ========================================================= */
+function showBackendBanner(){
+  if(document.getElementById('backendBanner')) return;
+  const bar = document.createElement('div');
+  bar.id = 'backendBanner';
+  bar.innerHTML = `
+    <span class="ico">⚠</span>
+    <div>
+      <strong>未连接到后端服务</strong>
+      <div class="sub">请先启动查询服务：<code>.venv\\Scripts\\python.exe api\\query_router.py</code>
+      （预期地址 ${API_BASE}）</div>
+    </div>
+    <button type="button" id="bannerRetry">重试</button>`;
+  document.body.appendChild(bar);
+  document.getElementById('bannerRetry').addEventListener('click', () => location.reload());
+}
+
+function hideBackendBanner(){
+  const el = document.getElementById('backendBanner');
+  if(el) el.remove();
+}
+
+async function checkBackend(){
+  try{
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 4000);
+    const res = await fetch(`${API_BASE}/health`, { signal: ctl.signal, cache: 'no-store' });
+    clearTimeout(timer);
+    if(res.ok){
+      hideBackendBanner();
+      return true;
+    }
+  }catch(_){ /* 连不上，走下面的提示 */ }
+  showBackendBanner();
+  return false;
+}
+
+/* =========================================================
+   历史记录
+   ========================================================= */
+async function loadHistory(){
+  try{
+    const res = await fetch(`${API_BASE}/history/${sessionId}`);
+    if(!res.ok) return;
+    const data = await res.json();
+    const items = Array.isArray(data.items) ? data.items : [];
+    if(!items.length) return;
+
+    items.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+
+    // 保留首条欢迎语，其余重建
+    const nodes = Array.from(chatEl.querySelectorAll('.msg'));
+    for(let i = 1; i < nodes.length; i++) nodes[i].remove();
+
+    for(const item of items){
+      if(item.role === 'user') addUserMsg(item.text || '', item.ts);
+      else addBotMsg(item.text || '', item.ts, item.image_urls || []);
+    }
+    scrollToBottom();
+  }catch(_){}
+}
+
+/* =========================================================
+   交互绑定
+   ========================================================= */
+sendBtn.addEventListener('click', onSend);
+
+inputEl.addEventListener('keydown', e => {
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    onSend();
+  }
+});
+
+// 输入框自增高
+inputEl.addEventListener('input', () => {
+  inputEl.style.height = 'auto';
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 150) + 'px';
+});
+
+// 画廊点击放大
+chatEl.addEventListener('click', e => {
+  const card = e.target.closest('.img-card');
+  if(card){
+    e.preventDefault();
+    openLightbox(card.dataset.full || card.href);
+  }
+});
+
+btnClear.addEventListener('click', async () => {
+  if(!confirm('确定清空当前会话的历史记录吗？此操作不可恢复。')) return;
+  try{
+    const res = await fetch(`${API_BASE}/history/${sessionId}`, { method: 'DELETE' });
+    if(!res.ok) alert('服务端清空失败，仅清空本地显示');
+  }catch(_){
+    alert('服务端清空失败，仅清空本地显示');
+  }
+  const nodes = Array.from(chatEl.querySelectorAll('.msg'));
+  for(let i = 1; i < nodes.length; i++) nodes[i].remove();
+  scrollToBottom();
+});
+
+loadHistory();
+checkBackend();
+setTimeout(() => inputEl.focus(), 200);
+</script>
+</body>
+</html>

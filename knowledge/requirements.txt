@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+minio
+langchain-openai
+langgraph
+grandalf
+pymilvus[model]
+sentence-transformers
+pymongo
+python-dotenv
+mineru[all]
+openai-agents
+langfuse>=5.2.0
